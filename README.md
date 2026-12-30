@@ -1,221 +1,162 @@
-# Shipper Lầy Lội — v0.1.0
+# Shipper Lầy Lội
 
-Game giải đố hài bằng Rust + Macroquad, khung dọc 432 × 768, chơi offline.
-Đây là giai đoạn 1: hoàn thiện mã nguồn màn “Cún giữ cổng”.
-Màn 2–5 đang được khóa có chủ ý để kiểm tra màn 1 trước.
+**Shipper Lầy Lội** là game giải đố hài hước, được viết bằng Rust và Macroquad. Game hoạt động offline trong khung dọc `432 × 768`, có giao diện tối ưu cho Android và chạy được trên máy tính.
+
+Phiên bản `0.1.0` hoàn thiện màn chơi đầu tiên **“Cún giữ cổng”**. Bốn màn tiếp theo đang được liệt kê và chưa mở khóa.
 
 ## Cách chơi
 
-- Mở game, chọn **Chơi ngay** hoặc **Chọn màn → Cún giữ cổng**.
-- Chạm vào cún hoặc cổng để xem lời thoại.
-- Giữ rồi kéo đồ vật bằng một ngón tay (Android) hoặc chuột trái (PC).
-- Để thắng, kéo chiếc dép tổ ong xanh xuống đoạn đường bên trái, cách xa cổng, rồi thả. Cún chạy theo dép, cổng mở cho Tí đi giao trà sữa.
-- Kéo ly trà sữa, kéo dép quá gần hoặc thả sai chỗ sẽ có phản ứng vui, đồ vật quay về chỗ cũ.
-- Nút **Gợi ý** bật/tắt lời gợi ý. Nút **Chơi lại** đặt lại câu đố. Không mất lượt hoặc điểm vì làm sai.
-- Sau màn thắng có thể chọn màn hoặc chơi lại. Thành tích màn 1 được đánh dấu trong phiên hiện tại, chưa lưu xuống máy.
+1. Mở menu và chọn **Chơi ngay**.
+2. Chạm cún, Tí hoặc cổng để xem các phản ứng hài.
+3. Giữ chuột hoặc ngón tay rồi kéo ly trà sữa hoặc dép.
+4. Kéo **dép tổ ong xanh** xuống đoạn đường bên trái và thả xa cổng.
+5. Cún chạy theo dép, cổng mở và Tí vào trong cổng để hoàn thành đơn hàng.
 
-## Cấu trúc
+Kéo sai vật hoặc thả sai vị trí sẽ đưa vật về chỗ cũ và hiện thông báo vui. Màn chơi không trừ lượt hoặc điểm.
+
+## Điều khiển
+
+| Thiết bị | Thao tác |
+| --- | --- |
+| Android | Chạm, giữ và kéo bằng ngón tay |
+| Windows/Linux/macOS | Chuột trái để chạm, giữ và kéo |
+
+Trong game có nút **Gợi ý**, **Chơi lại**, **Quay lại** và lựa chọn màn sau khi thắng. Thành tích màn 1 chỉ lưu trong phiên chơi hiện tại.
+
+## Màn chơi
+
+| Màn | Nội dung | Trạng thái |
+| ---: | --- | --- |
+| 1 | Cún giữ cổng | Đã hoàn thiện |
+| 2 | Khách ngủ say | Đang phát triển |
+| 3 | Đường ngập | Đang phát triển |
+| 4 | Bảo vệ khó tính | Đang phát triển |
+| 5 | Ly hết đá | Đang phát triển |
+
+## Cấu trúc dự án
 
 ```text
 shipper-lay-loi/
+├── assets/fonts/       Font Noto Sans tiếng Việt
+├── src/
+│   ├── art.rs          Hình ảnh và cảnh chơi bằng Macroquad
+│   ├── input.rs        Xử lý chuột và cảm ứng
+│   ├── main.rs         Menu, màn hình và vòng lặp game
+│   ├── model.rs        Dữ liệu, điều kiện thắng và unit test
+│   └── ui.rs           Nút, chữ, bố cục và thanh tỉ lệ
 ├── Cargo.toml
-├── .gitignore
-├── README.md
-├── assets/
-│   └── fonts/
-│       ├── NotoSans-Regular.ttf
-│       ├── NotoSans-Bold.ttf
-│       └── LICENSE.txt
-└── src/
-    ├── main.rs    # Menu, chọn màn, chơi, thắng; vòng lặp game
-    ├── model.rs   # Object, WinCondition, Level, logic và 6 unit test
-    ├── input.rs   # Chuột và touch, quản lý ngón tay đang kéo
-    ├── ui.rs      # Tỷ lệ hiển thị, font, nút, panel, vẽ chữ
-    └── art.rs     # Cảnh cổng, Tí, cún, ly trà sữa, dép
+└── README.md
 ```
 
-Không cần ảnh mạng hay máy chủ. Hai TTF được nhúng bằng `include_bytes!` trực tiếp
-vào chương trình/APK, tránh lỗi tìm đường dẫn khi chơi trên Android.
-Hình vẽ tạo bằng các hình học Macroquad. Không sử dụng nhạc/hình có sẵn từ game khác.
+Hai font TTF được nhúng trực tiếp bằng `include_bytes!`, nên không cần máy chủ hoặc tài nguyên mạng khi chạy game.
 
-## 1. Chạy trên PC
+## Yêu cầu
 
-Cài Rust stable bằng Rustup: <https://rustup.rs/>.
+- Rust stable
+- Cargo
+- Windows: Rustup và trình điều khiển đồ họa tương thích OpenGL
+- Linux: gói phát triển cửa sổ và OpenGL
 
-Trên Linux Ubuntu/Debian, cài các thư viện cho cửa sổ đồ họa nếu chưa có:
+Trên Ubuntu/Debian:
 
 ```bash
 sudo apt install build-essential pkg-config libx11-dev libxi-dev libgl1-mesa-dev
 ```
 
-Mở terminal trong thư mục có Cargo.toml.
-
-```bash
-rustup update stable
-```
-
-```bash
-cargo check
-```
-
-```bash
-cargo test
-```
+## Chạy trên máy tính
 
 ```bash
 cargo run
 ```
 
-Build PC release:
+Kiểm tra mã nguồn:
+
+```bash
+cargo check
+```
+
+Chạy unit test:
+
+```bash
+cargo test
+```
+
+Build bản phát hành:
 
 ```bash
 cargo build --release
 ```
 
-Lần đầu Cargo cần Internet để tải dependency; trò chơi đã build không cần mạng.
-Trên Linux/macOS phải chạy trong phiên desktop có màn hình đồ họa.
-Nếu chỉ kiểm tra logic khi đã có rustc mà chưa tải Macroquad,
-có thể biên dịch riêng module dữ liệu:
+File chạy trên Windows nằm trong `target/release/shipper-lay-loi.exe`.
 
-```bash
-rustc --edition=2021 --test src/model.rs -o model-tests
-```
+## Build APK Android
 
-```bash
-./model-tests
-```
+Xem [hướng dẫn Macroquad Android](https://macroquad.rs/articles/android/) trước khi build.
 
-## 2. Build APK — Docker, cách được Macroquad khuyến nghị
+Cấu hình dự án trong `Cargo.toml`:
 
-Cần Docker và Internet để tải image/dependency.
-Các lệnh sau dành cho Bash trên Linux/macOS hoặc WSL, chạy ở thư mục dự án.
+- Tên gói: `vn.shipperlayloi.game`
+- SDK tối thiểu: Android 7.0, API 24
+- Target SDK: API 29
+- Màn hình dọc, fullscreen
+- ARM 32-bit, ARM 64-bit và x86_64
 
-```bash
-docker pull notfl3/cargo-apk
-```
-
-```bash
-docker run --rm -v "$(pwd):/root/src" -w /root/src notfl3/cargo-apk cargo quad-apk build --release
-```
-
-Tìm file APK:
-
-```bash
-find target/android-artifacts/release/apk -name '*.apk'
-```
-
-## 3. Build APK — cài SDK/NDK trên máy trực tiếp (Linux)
-
-Cài Android Studio hoặc command line tools, JDK tương thích
-và Android SDK Platform 29, Build-Tools 29.0.3, Platform-Tools, NDK r25b
-bằng SDK Manager. Cấu hình bên dưới dùng đường dẫn SDK mặc định của Android Studio
-trên Linux; sửa nếu đã chọn vị trí khác.
-
-```bash
-export ANDROID_HOME="$HOME/Android/Sdk"
-```
-
-```bash
-export NDK_HOME="$ANDROID_HOME/ndk/25.1.8937393"
-```
-
-```bash
-export PATH="$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin"
-```
-
-Nếu chưa cài các gói, dùng sdkmanager:
-
-```bash
-sdkmanager "platform-tools" "platforms;android-29" "build-tools;29.0.3" "ndk;25.1.8937393"
-```
-
-```bash
-sdkmanager --licenses
-```
+Cài công cụ build APK và các target Android:
 
 ```bash
 cargo install cargo-quad-apk
-```
-
-```bash
 rustup target add armv7-linux-androideabi
-```
-
-```bash
 rustup target add aarch64-linux-android
-```
-
-```bash
 rustup target add x86_64-linux-android
 ```
 
-Build APK thử nghiệm:
+Build bản thử nghiệm:
 
 ```bash
 cargo quad-apk build
 ```
 
-Build APK release:
+Build bản release:
 
 ```bash
 cargo quad-apk build --release
 ```
 
-Kết quả nằm trong `target/android-artifacts/debug/apk/`
-hoặc `target/android-artifacts/release/apk/`.
-Tìm đúng tên file APK mà công cụ đã tạo và cài lên điện thoại:
+APK được tạo trong `target/android-artifacts/debug/apk/` hoặc `target/android-artifacts/release/apk/`. Có thể cài thử bằng ADB:
 
 ```bash
 adb devices
+adb install -r duong-dan-den-file.apk
 ```
+
+### Build bằng Docker
 
 ```bash
-adb install -r /duong/dan/toi/file.apk
+docker pull notfl3/cargo-apk
+
+docker run --rm -v "$(pwd):/root/src" -w /root/src notfl3/cargo-apk cargo quad-apk build --release
 ```
 
-Điện thoại cần bật USB debugging hoặc chuyển file APK sang máy và mở trình cài đặt.
-APK mặc định có thể được ký bằng khóa debug của công cụ để thử nghiệm cục bộ.
-Không phải cấu hình phát hành Google Play.
-Cấu hình Cargo đặt `min_sdk_version = 24` (Android 7.0), khóa dọc, hỗ trợ ARM 32/64-bit và x86_64.
-Khả năng tương thích thực tế cần kiểm tra trên thiết bị.
+APK release có thể tìm bằng:
 
-## 4. Kiểm tra màn 1 trước khi thêm màn khác
+```bash
+find target/android-artifacts/release/apk -name "*.apk"
+```
 
-- [ ] Game hiện menu, chữ Việt đủ dấu, nút Chơi ngay chạy đúng.
-- [ ] Menu Chọn màn liệt kê 5 màn, hiện chỉ màn 1 có thể chơi.
-- [ ] Chạm cún hoặc cổng có phản ứng, không bị trừ lượt.
-- [ ] Kéo ly trà sữa rồi thả: báo sai, ly trở lại tay Tí.
-- [ ] Kéo dép gần cổng: báo sai, dép trở về vị trí.
-- [ ] Kéo dép về phần đường bên trái: cún chạy theo, cổng mở, Tí tiến vào cổng.
-- [ ] Hủy thao tác kéo hoặc kéo ra ngoài cảnh không tự thắng.
-- [ ] Sau khi qua màn, nút Chọn màn / Chơi lại hoạt động.
-- [ ] Thử trên điện thoại Android 7+ với cảm ứng, đổi kích cỡ màn hình PC.
+## Kiểm tra trước khi phát hành
 
-### Trạng thái xác minh tại thời điểm bàn giao
+- Menu hiển thị đúng tiếng Việt và nút hoạt động.
+- Chạm cún, cổng hoặc Tí hiện phản ứng.
+- Kéo ly trà sữa sai vị trí, ly quay lại tay Tí.
+- Kéo dép gần cổng, dép quay lại vị trí ban đầu.
+- Kéo dép xuống vùng đường bên trái và xa cổng để thắng.
+- Hủy kéo hoặc kéo ra ngoài cảnh không kích hoạt thắng.
+- Nút gợi ý, chơi lại và chọn màn hoạt động.
+- Thử trên Android 7 trở lên và trên cửa sổ máy tính có kích thước khác nhau.
 
-- Mã nguồn đầy đủ cho màn 1 đã được tạo.
-- Kiểm tra tĩnh được định dạng Cargo.toml và font chứa các chữ tiếng Việt.
-- Mã có 6 unit test Rust dành cho logic, nhưng chưa chạy được.
-- Các lệnh `cargo check`, `cargo test`, `cargo quad-apk build` đều bị chặn do
-  môi trường tạo dự án không cài Cargo/Rust; chưa có APK, chưa xác nhận biên dịch hoặc chạy thật.
-- Không mở khóa màn 2–5 trước khi hoàn tất kiểm tra màn 1.
+## Công nghệ
 
-## 5. Kế hoạch mở rộng
-
-Mỗi màn vẫn dùng `Object` và `WinCondition` trong model.rs.
-Màn 1 sử dụng `WinCondition::MoveAway` để nhận đúng loại vật, khoảng cách và vùng thả.
-Khi duyệt màn 1, bổ sung loại vật và biến thể enum mới:
-
-| Màn | Tình huống | Đáp án | Biến thể dự kiến |
-| --- | --- | --- | --- |
-| 2 | Khách ngủ say | Kéo cục Wi-Fi khỏi ổ điện | MoveAway |
-| 3 | Đường ngập | Đưa thau vào vùng nước làm thuyền | DropOn |
-| 4 | Bảo vệ cản đường | Đưa bộ ria lên mặt Tí | DropOn |
-| 5 | Ly hết đá | Kéo chữ ĐÁ vào ly | DropOn |
-
-## Tài liệu
-
-- Macroquad cho Android: <https://macroquad.rs/articles/android/>
-- Cargo Quad APK: <https://github.com/not-fl3/cargo-quad-apk>
-- Macroquad: <https://docs.rs/macroquad/0.4.14/macroquad/>
-- Font Noto Sans: giấy phép SIL OFL 1.1 đi kèm trong assets/fonts/LICENSE.txt.
+- [Rust](https://www.rust-lang.org/)
+- [Macroquad](https://macroquad.rs/)
+- [Cargo Quad APK](https://github.com/not-fl3/cargo-quad-apk)
+- [Noto Sans](https://fonts.google.com/noto/specimen/Noto+Sans), giấy phép SIL OFL 1.1 trong `assets/fonts/LICENSE.txt`
